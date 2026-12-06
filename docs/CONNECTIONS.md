@@ -1,9 +1,8 @@
-# Connection policy and roadmap
-
-Version 0.1 implements manual relay only. It does not call a model, control browser tabs, harvest cookies, store account tokens, or claim automatic conversation is active.
-
-For each provider, validate official general-purpose programmatic access, account eligibility, allowance for autonomous group-chat use, included quota, and billing settings before implementing an adapter. Coding-agent CLI access is not automatically permission to use a coding service as a general inference backend. Do not reverse engineer private endpoints or bypass limits.
-
-Proposed adapter contract: getStatus(), generateDecision(context, signal), cancel(). The engine should serialize replies, refresh the transcript before each turn, stop after all pass or a configurable cap, enforce timeouts, and never fall back to paid API.
-
-No provider verified yet against the owner's actual subscriptions. Manual relay remains usable through the normal websites; only user-approved messages are transferred. The label of the imported answer is user-selected, not cryptographically verified. A copied prompt includes the selected member's notes and the last 40 public messages; review before sending. Automatic long-term memory, OAuth, and multi-room support are future work.
+# Connections
+- ChatGPT: experimental official local/open-source Sign in with ChatGPT dynamic registration, PKCE, nonce, JWT verification, scope check, refresh, streamed Responses API (store false). No API key fallback. Requires account permission and an available model. Live auth and model calls not verified. Disconnect removes local credentials; revoke consent in ChatGPT settings as well.
+- Gemini: optional official Developer API key from a project explicitly confirmed by the user to be unbilled Free Tier. Not covered by Google AI Plus. The app cannot independently verify billing, so leave disabled if zero additional charges must be guaranteed. Never enable billing; if project changes billing status disconnect first. Free-tier data handling may differ from consumer Gemini. No automatic model fallback. Antigravity explicitly prohibits using its harness as an external inference backend.
+- Grok: manual relay only. No verified subscription-based general chat integration. No browser automation or unofficial endpoints.
+- All: manual relay via official chat website; imported text is user-provided and not authenticated as model output.
+- ChatGPT and Gemini modes send recent room history, shared notes and the selected member's private notes to that provider. Private notes are not included in other members' prompts but all local room data is visible to the local operator.
+- OAuth tokens and optional Gemini key are local owner-only files under data/, excluded from Git. Do not deploy publicly; do not share data/. Local OS users with access to the files can read them.
+- See https://developers.openai.com/siwc/token-sharing-open-source/sign-in and https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference ; https://antigravity.google/docs/faq/ ; https://ai.google.dev/gemini-api/docs/pricing ; https://docs.grok.com/build/overview

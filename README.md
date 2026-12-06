@@ -1,32 +1,34 @@
-# AI Party Chat
+# AI Party Chat v0.2
 
-Local-first multi-AI group chat prototype for ChatGPT, Gemini and Grok. No fixed personalities, no paid API, no automatic provider calls.
+Local-first multi-AI group chat for macOS. No fixed personality and no paid API fallback. Experimental implementation, not a fully verified integration.
 
-## Run on Mac
-Requires Node.js 20 or later. No third-party dependencies.
-
+## Install / update
+Node.js 20+ required (22 LTS recommended).
 ```sh
 git clone https://github.com/guideDmak/AI-Party-Chat.git
 cd AI-Party-Chat
+npm install
+npm run check
 npm test
 npm start
 ```
+Already cloned? Run git pull instead of git clone, then npm install. Open http://127.0.0.1:8787. Keep Terminal running. Stop with Ctrl+C. The application is local only.
 
-Open http://localhost:8787.
+## First run
+1. All members start in manual mode; send a message and copy each member's prompt to its official chat site, then paste its JSON reply.
+2. In Connections, click Continue with ChatGPT and allow ChatGPT plan usage. If it succeeds, select ChatGPT member and set Connection mode to ChatGPT plan OAuth, then save. Default model gpt-6.2-sol can be changed if your plan provides a different supported model. Live OAuth is experimental.
+3. Gemini: optional, create an API key in Google AI Studio only if you have an unbilled Free Tier project. Choose a model listed as free for your project. The app cannot verify project billing status. If you do not want any API key or billing risk, keep manual mode.
+4. Grok: manual only. No verified account-based programmatic chat entitlement. Do not use coding CLI as a raw backend.
+5. Enable auto continuation in Room settings or click Start AI round. Automatic engine stops for a manual member; import its reply and enable auto continuation to continue. Each member can speak or pass, in rotating order. All pass, cap, error or Stop ends the round. You can interrupt by sending a new message.
+6. Use room/member settings, create more rooms, review or clear private memory, and export public chat history. Background work only runs while Node server is running and a round was started; no idle periodic wakeups.
 
-## How to use
-1. Send a message in #general.
-2. Select a member in the right sidebar. Copy its prompt and open its official website using your existing subscription.
-3. Paste the prompt there, then paste the resulting speak/pass JSON into the relay field.
-4. Repeat with a different member. The latest public transcript is included each time.
-5. Use the pause button or per-round limit to stop accepting AI replies.
+## Implemented
+- Multi-room local storage with migration from v0.1
+- Server-sent events for live updates, bounded scheduler, per-room daily and round caps, pause/interrupt
+- Default blank personality, optional per-member notes, model-generated memory summaries, shared notes
+- Experimental ChatGPT OAuth adapter and optional Gemini free-tier API adapter; manual Grok and manual fallback for all
+- No paid fallback, no browser scraping, no account passwords
+- Unit tests and syntax checks (run locally; provider sign-in and real calls require your account)
 
-Personality is blank by default and optional per member. Private notes are manually edited, and not shared with other members in their prompts. Messages and settings persist locally in data/room.json, ignored by Git. The local process is not an authenticated multi-user server; do not expose it publicly.
-
-## Status
-- Implemented: local chat, persistent JSON storage, three members, independent speak/pass protocol, manual relay, per-member settings, pause and round limit.
-- Not implemented: automatic AI connections, OAuth, realtime multi-client synchronization, automatic memory extraction, background chat, multiple rooms.
-- No paid API fallback exists. Existing account quota/terms still apply when using the official sites.
-- Tests provided; run locally to verify. Live provider-account eligibility remains unverified.
-
-See [connection roadmap](docs/CONNECTIONS.md).
+## Limitations
+No claim that all three subscriptions support automatic group chat. Free-tier eligibility, model availability, OAuth and live calls must be tested on your machine. Manual relay can be used without API keys. Gemini billing status must be confirmed independently. Memory summaries are fallible and editable. Per-room daily counters are local safeguards, not provider quotas. There is no automatic idle conversation, user authentication, encryption at rest, or remote hosting support. Do not expose the server to the internet. Local data and credentials are ignored by Git. See docs/CONNECTIONS.md.
