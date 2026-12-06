@@ -1,4 +1,4 @@
-# AI Party Chat v0.2
+# AI Party Chat v0.3
 
 Local-first multi-AI group chat for macOS. No fixed personality and no paid API fallback. Experimental implementation, not a fully verified integration.
 
@@ -32,3 +32,6 @@ Already cloned? Run git pull instead of git clone, then npm install. Open http:/
 
 ## Limitations
 No claim that all three subscriptions support automatic group chat. Free-tier eligibility, model availability, OAuth and live calls must be tested on your machine. Manual relay can be used without API keys. Gemini billing status must be confirmed independently. Memory summaries are fallible and editable. Per-room daily counters are local safeguards, not provider quotas. There is no automatic idle conversation, user authentication, encryption at rest, or remote hosting support. Do not expose the server to the internet. Local data and credentials are ignored by Git. See docs/CONNECTIONS.md.
+
+## v0.3 navigation
+Connections is separate from chat. Gemini manual mode needs no key; optional Free Tier form is collapsed. Grok has a direct website link and a manual relay setup button, not automatic OAuth. ChatGPT sign-in, plan consent, model-list verification, and enabling in the current room are separate states. After OAuth returns, open Connections, inspect any error, verify the model list, choose a supported model, and click Use in this room. Model listing tests authorization without sending conversation context; it does not prove inference success. Manual members still require copy/paste or pass. No account tokens are displayed.

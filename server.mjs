@@ -42,13 +42,15 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  const url=new URL(req.url,'http://'+host),p=url.pathname;
  if(req.method==='GET'&&staticFiles[p]){const f=staticFiles[p];res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html; charset=utf-8');return res.end(await readFile(new URL('./public/'+f,import.meta.url)));}
- if(req.method==='GET'&&p==='/auth/callback'){try{await providers.callback(url.searchParams);providers.lastError='';}catch(e){providers.lastError=e.message;}notify();res.writeHead(303,{Location:'/'});return res.end();}
+ if(req.method==='GET'&&p==='/auth/callback'){try{const granted=await providers.callback(url.searchParams);providers.lastError=granted?'':'Signed in, but ChatGPT plan permission was not granted. Enable plan usage in Connections.';}catch(e){providers.lastError=e.message;console.error('ChatGPT sign-in:',e.message);}notify();res.writeHead(303,{Location:'/#connections'});return res.end();}
  if(req.method==='GET'&&p==='/api/state')return json(res,200,publicState());
  if(req.method==='GET'&&p==='/api/events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache',Connection:'keep-alive'});clients.add(res);res.write('data: '+JSON.stringify(publicState())+'\n\n');req.on('close',()=>clients.delete(res));return;}
  if(req.method==='GET'&&p==='/api/prompt'){const r=state.rooms[url.searchParams.get('room')];if(!r)throw Error('Unknown room');return json(res,200,{prompt:promptFor(r,url.searchParams.get('member'))});}
  if(req.method!=='POST')return json(res,404,{error:'Not found'});
  const b=await body(req),id=b.room,room=state.rooms[id];
- if(p==='/api/connect/chatgpt')return json(res,200,{url:providers.begin()});
+ if(p==='/api/connect/chatgpt')return json(res,200,{url:providers.begin(b.reconsent===true)});
+ if(p==='/api/connect/test'){try{await providers.testChatGPT();providers.lastError='';}catch(e){providers.lastError=e.message;}notify();return json(res,200,publicState());}
+ if(p==='/api/connect/use'){if(!room)throw Error('Unknown room');const name=b.member;if(!['ChatGPT','Gemini','Grok'].includes(name))throw Error('Unknown member');const mode=b.mode;if(mode!=='manual'&&!(name==='ChatGPT'&&mode==='subscription'&&providers.status().ChatGPT.ready)&&!(name==='Gemini'&&mode==='free'&&providers.status().Gemini.ready))throw Error('Connect this provider first');stop(id);return json(res,200,await mutate(s=>{s.rooms[id].settings[name].mode=mode;s.rooms[id].settings[name].enabled=true;}));}
  if(p==='/api/connect/gemini'){await providers.setGemini(b.key,b.model,b.confirmed);notify();return json(res,200,publicState());}
  if(p==='/api/connect/model'){await providers.setModel(b.model);notify();return json(res,200,publicState());}
  if(p==='/api/disconnect'){if(!['ChatGPT','Gemini'].includes(b.member))throw Error('Unknown provider');for(const key of jobs.keys())stop(key);await providers.disconnect(b.member);notify();return json(res,200,publicState());}
