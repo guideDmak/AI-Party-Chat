@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {initialState,promptFor,parseReply,append} from '../engine.mjs';
+test('default personalities are blank',()=>{const s=initialState();assert.equal(s.settings.ChatGPT.personality,'');assert.equal(s.settings.Gemini.personality,'');});
+test('shared transcript, isolated notes',()=>{const s=initialState();s.settings.Grok.memory='private grok note';append(s,'You','hello');assert.match(promptFor(s,'ChatGPT'),/hello/);assert.doesNotMatch(promptFor(s,'ChatGPT'),/private grok note/);assert.match(promptFor(s,'Grok'),/private grok note/);});
+test('speak and pass',()=>{assert.deepEqual(parseReply('{"action":"pass"}'),{action:'pass'});assert.deepEqual(parseReply('{"action":"speak","text":" hi "}'),{action:'speak',text:'hi'});assert.throws(()=>parseReply('{"action":"speak","text":""}'));});
+test('round limit and pause',()=>{const s=initialState();s.limit=1;append(s,'ChatGPT','hello');assert.throws(()=>append(s,'Grok','hello'));append(s,'You','next');assert.equal(s.round,0);s.paused=true;assert.throws(()=>append(s,'Grok','hello'));});
